@@ -1,4 +1,4 @@
-package com.afterhugging.afterhugging.counsel.api.gemini.dto.response;
+package com.afterhugging.afterhugging.question.dto.response;
 
 public record HealingQuestionResultResponse(
 	int score,

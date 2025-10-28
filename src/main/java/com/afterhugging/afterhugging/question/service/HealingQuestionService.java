@@ -1,62 +1,79 @@
-package com.afterhugging.afterhugging.counsel.api.gemini.service;
+package com.afterhugging.afterhugging.question.service;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-import com.afterhugging.afterhugging.global.exception.message.QuestionExceptionMessage;
-import com.afterhugging.afterhugging.global.exception.type.QuestionException;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.HealingQuestionDetail;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.HealingQuestionJsonFormat;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.enums.RecoveryStage;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.response.HealingAnswerResponse;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.response.HealingQuestionReadResponse;
-import com.afterhugging.afterhugging.counsel.api.gemini.dto.response.HealingQuestionResultResponse;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.afterhugging.afterhugging.global.utils.JsonUtils;
+import com.afterhugging.afterhugging.question.dto.HealingAdvancedQuestionJsonFormat;
+import com.afterhugging.afterhugging.question.dto.HealingBasicQuestionJsonFormat;
+import com.afterhugging.afterhugging.question.dto.enums.BreakupAcceptanceStage;
+import com.afterhugging.afterhugging.question.dto.enums.QuestionAdvancedCategory;
+import com.afterhugging.afterhugging.question.dto.enums.QuestionBasicCategory;
+import com.afterhugging.afterhugging.question.dto.response.HealingAnswerResponse;
+import com.afterhugging.afterhugging.question.dto.response.HealingQuestionReadResponse;
+import com.afterhugging.afterhugging.question.dto.temp.HealingAdvancedQuestionResultReadResponse;
+import com.afterhugging.afterhugging.question.dto.temp.HealingBasicQuestionResultReadResponse;
+import com.afterhugging.afterhugging.question.dto.temp.HealingQuestionDetail;
+import com.afterhugging.afterhugging.question.dto.temp.HealingQuestionInfo;
 
 @Service
 public class HealingQuestionService {
-	private final Map<Integer, HealingQuestionDetail> questionDetailMap;
-	private final List<HealingQuestionReadResponse> questions;
+	private static final int MAX_SCORE = 5;
+	private final HealingQuestionInfo<QuestionBasicCategory> basicQuestions;
+	private final HealingQuestionInfo<QuestionAdvancedCategory> advancedQuestions;
 
-	public HealingQuestionService(ObjectMapper objectMapper) {
-		Map<Integer, HealingQuestionDetail> questionDetailMap = new HashMap<>();
-		List<HealingQuestionReadResponse> questions = new ArrayList<>();
-		InputStream is = getClass().getResourceAsStream("/healing_questions.json");
-		try {
-			List<HealingQuestionJsonFormat> jsonQuestions = objectMapper.readValue(is, new TypeReference<>() {});
-			jsonQuestions.forEach(q -> {
-				questionDetailMap.put(questionDetailMap.size(),
-					new HealingQuestionDetail(questionDetailMap.size(), q.text(), q.category(), q.reversed()));
-				questions.add(new HealingQuestionReadResponse(questions.size(), q.text()));
-			});
+	public HealingQuestionService(JsonUtils jsonUtils) {
+		this.basicQuestions = HealingQuestionInfo.from(jsonUtils.readValues(
+			"healing_questions_basic.json", HealingBasicQuestionJsonFormat.class));
 
-		} catch (IOException e) {
-			throw new QuestionException(QuestionExceptionMessage.NO_QUESTION);
-		}
-
-		this.questionDetailMap = questionDetailMap;
-		this.questions = questions;
+		this.advancedQuestions = HealingQuestionInfo.from(jsonUtils.readValues(
+			"healing_questions_advanced.json", HealingAdvancedQuestionJsonFormat.class));
 	}
 
-	public List<HealingQuestionReadResponse> getQuestions() {
-		return questions;
+	public List<HealingQuestionReadResponse> getBasicQuestionTexts() {
+		return basicQuestions.questionTexts();
 	}
 
-	public HealingQuestionResultResponse calculateHealingScore(List<HealingAnswerResponse> answers) {
-		int totalScore = 0;
-		for (HealingAnswerResponse answer : answers) {
-			if (questionDetailMap.containsKey(answer.id())) {
-				totalScore += questionDetailMap.get(answer.id()).reversed() ? (6 - answer.val()) : answer.val();
-			}
+	public List<HealingQuestionReadResponse> getAdvanceQuestionTexts() {
+		return advancedQuestions.questionTexts();
+	}
+
+	public HealingAdvancedQuestionResultReadResponse calculateScoreAdvanceQuestions(
+		List<HealingAnswerResponse> responses) {
+		Map<QuestionAdvancedCategory, Integer> scores = new EnumMap<>(QuestionAdvancedCategory.class);
+		for (QuestionAdvancedCategory value : QuestionAdvancedCategory.values()) {
+			scores.put(value, 0);
 		}
-		return new HealingQuestionResultResponse(totalScore, RecoveryStage.fromScore(totalScore).getDisplayName());
+
+		Map<Integer, HealingQuestionDetail<QuestionAdvancedCategory>> questions = advancedQuestions.questions();
+		for (HealingAnswerResponse response : responses) {
+			HealingQuestionDetail<QuestionAdvancedCategory> q = questions.get(
+				response.id());
+			scores.put(q.getCategory(),
+				scores.get(q.getCategory()) + calculateScore(q.isReversed(), response.val()));
+		}
+
+		return HealingAdvancedQuestionResultReadResponse.from(scores);
+	}
+
+	public HealingBasicQuestionResultReadResponse calculateScoreBasicQuestions(List<HealingAnswerResponse> responses) {
+		Map<Integer, HealingQuestionDetail<QuestionBasicCategory>> questions = basicQuestions.questions();
+		int score = 0;
+
+		for (HealingAnswerResponse response : responses) {
+			HealingQuestionDetail<QuestionBasicCategory> q = questions.get(
+				response.id());
+			score += calculateScore(q.isReversed(), response.val());
+		}
+		return new HealingBasicQuestionResultReadResponse(score, BreakupAcceptanceStage.fromScore(score));
+	}
+
+	private int calculateScore(boolean reversed, int answer) {
+		return reversed ? MAX_SCORE + 1 - answer : answer;
 	}
 
 }

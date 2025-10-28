@@ -1,11 +1,10 @@
-package com.afterhugging.afterhugging.global.api.gemini;
+package com.afterhugging.afterhugging.counsel.api.gemini;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.afterhugging.afterhugging.global.api.gemini.property.GeminiProperty;
+import com.afterhugging.afterhugging.counsel.api.gemini.property.GeminiProperty;
 import com.google.genai.Client;
 import com.google.genai.Models;
 import com.google.genai.types.Content;

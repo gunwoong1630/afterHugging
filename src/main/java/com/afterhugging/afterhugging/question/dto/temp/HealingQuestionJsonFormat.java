@@ -1,9 +1,9 @@
-package com.afterhugging.afterhugging.question.dto;
+package com.afterhugging.afterhugging.question.dto.temp;
 
-public interface HealingQuestionJsonFormat<T> {
-	String getText();
+public interface HealingQuestionJsonFormat<C extends QuestionCategory> {
+	String text();
 
-	T getCategory();
+	C category();
 
-	boolean isReversed();
+	boolean reversed();
 }

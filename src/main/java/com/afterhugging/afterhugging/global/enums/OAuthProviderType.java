@@ -1,5 +1,5 @@
 package com.afterhugging.afterhugging.global.enums;
 
-public enum OAuthType {
+public enum OAuthProviderType {
 	GOOGLE, NAVER, KAKAO
 }

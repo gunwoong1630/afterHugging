@@ -1,10 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <th:block th:fragment="common-head(title)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${title}">AfterHug</title>
+        <link rel="stylesheet" th:href="@{/css/common.css}">
+        <script th:src="@{/js/common.js}"></script>
+    </th:block>
+
 </head>
 <body>
-$END$
+<header th:fragment="header">
+    <div class="header-container">
+        <!-- 로고 -->
+        <a href="/" class="logo">
+            <div class="logo-icon">🤗</div>
+            <div>
+                <span class="logo-text">AfterHug</span>
+                <div class="logo-subtitle">After Hugging</div>
+            </div>
+        </a>
+
+        <!-- 네비게이션 -->
+        <nav>
+            <a class="nav-link" th:classappend="${currentUrl.startsWith('/stories')} ? 'active'" href="/stories">사연 보기</a>
+            <a class="nav-link"  th:classappend="${currentUrl.startsWith('/messages')} ? 'active'" href="/messages">이별 메시지</a>
+            <a class="nav-link"  th:classappend="${currentUrl.startsWith('/questions')} ? 'active'" href="/questions">심리 테스트</a>
+            <a class="nav-link"  th:classappend="${currentUrl.startsWith('/counsels')} ? 'active'" href="/counsels">AI 상담</a>
+        </nav>
+
+        <!-- 메뉴 토글 버튼 (모바일) -->
+        <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- 사용자 아이콘 / 로그인 상태 -->
+        <div class="user-section">
+            <!-- ✅ 로그인 상태일 때 -->
+            <div class="user-dropdown" th:if="${loggedIn}">
+                <div class="user-icon" id="userIcon" title="마이페이지">👤</div>
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <a href="/my" class="dropdown-item">
+                        <span class="dropdown-icon">👤</span>
+                        <span>내가 생성한 사연들</span>
+                    </a>
+                    <a href="/logout" class="dropdown-item">
+                        <span class="dropdown-icon">🚪</span>
+                        <span>로그아웃</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ❌ 비로그인 상태일 때 -->
+            <div th:unless="${loggedIn}">
+                <a href="/login" class="nav-link">로그인</a>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<!-- 모바일 메뉴 -->
+<nav class="mobile-menu" id="mobileMenu" th:fragment="mobileMenu">
+    <a class="nav-link" th:classappend="${currentUrl.startsWith('/stories')} ? 'active'" href="/stories">사연 보기</a>
+    <a class="nav-link"  th:classappend="${currentUrl.startsWith('/messages')} ? 'active'" href="/messages">이별 메시지</a>
+    <a class="nav-link"  th:classappend="${currentUrl.startsWith('/questions')} ? 'active'" href="/questions">심리 테스트</a>
+    <a class="nav-link"  th:classappend="${currentUrl.startsWith('/counsels')} ? 'active'" href="/counsels">AI 상담</a>
+</nav>
 </body>
+
+<script>
+
+</script>
+
 </html>

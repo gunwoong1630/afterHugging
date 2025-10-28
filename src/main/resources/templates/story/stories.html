@@ -1,10 +1,180 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <th:block th:replace="fragments/head :: common-head('사연')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/stories.css}">
 </head>
 <body>
-$END$
+
+<header th:replace="fragments/head :: header"></header>
+<nav th:replace="fragments/head :: mobileMenu"></nav>
+
+<div class="container">
+    <!-- 테이블 -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th style="width: 5%;">번호</th>
+                <th style="width: 50%;">제목</th>
+                <th style="width: 15%; text-align: center;">글쓴이</th>
+                <th style="width: 10%; text-align: center;">조회수</th>
+                <th style="width: 10%; text-align: center;">추천</th>
+                <th style="width: 10%; text-align: center;">작성일</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="story : ${stories.details}"
+                th:onclick="'window.location.href=\'/stories/' + ${story.storyId} + '\';'">
+                <td th:text="${story.storyId}">1</td>
+                <td th:text="${story.title}">제목</td>
+                <td th:text="${story.nickname}" style="width: 10%; text-align: center;">홍길동</td>
+                <td th:text="${story.viewCnt}" style="width: 10%; text-align: center;">0</td>
+                <td th:text="${story.recommendCnt}" style="width: 10%; text-align: center;">0</td>
+                <td th:text="${story.createdAt}" style="width: 10%; text-align: center;">2025-09-29</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 페이징 -->
+    <div class="pagination-section">
+        <div class="pagination-center">
+            <span class="pagination-info"
+                  th:text="'Page ' + ${stories.page + 1} + ' of ' + ${stories.totalPages}"></span>
+
+            <div class="pagination-links">
+                <a th:if="${stories.hasPrevious()}"
+                   th:href="@{/stories(page=${stories.page - 1}, size=${stories.size})}">← Previous</a>
+
+                <a th:if="${stories.hasNext()}"
+                   th:href="@{/stories(page=${stories.page + 1}, size=${stories.size})}">Next →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 검색 필터 (페이징 아래) -->
+    <div class="search-wrapper">
+        <form th:action="@{/stories/search}" method="get" class="search-form">
+            <select name="postSearchRangeType">
+                <option th:each="entry : ${searchRange}"
+                        th:value="${entry}"
+                        th:text="${entry.description}">
+                </option>
+            </select>
+
+            <select name="postSortType">
+                <option th:each="entry : ${sortType}"
+                        th:value="${entry}"
+                        th:text="${entry.description}">
+                </option>
+            </select>
+
+            <div class="search-input-wrapper">
+                <input type="text" name="keyword" placeholder="검색어 입력" th:value="${keyword}">
+                <button type="submit">검색</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 고정 버튼 (우측 하단) -->
+<button class="create-btn-fixed" onclick="openCreateModal()" title="사연 남기기">✍️</button>
+
+<!-- 사연 작성 모달 -->
+<div class="modal" id="storyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">나의 사연 남기기</h2>
+            <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+        </div>
+
+        <form id="storyForm">
+            <div class="form-group">
+                <label for="title">제목</label>
+                <input type="text" id="title" name="title" placeholder="당신의 이야기 제목을 입력해주세요" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="content">내용</label>
+                <textarea id="content" name="content" placeholder="당신의 이야기를 자유롭게 작성해주세요." required
+                          maxlength="1000"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeCreateModal()">취소</button>
+                <button type="submit" class="btn-submit">사연 남기기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 모달 함수
+    const form = document.getElementById('storyForm');
+    const modal = document.getElementById('storyModal');
+
+    function openCreateModal() {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCreateModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        form.reset();
+    }
+
+    // 모달 외부 클릭으로 닫기
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            closeCreateModal();
+        }
+    });
+
+    // 폼 제출
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            title: document.getElementById('title').value,
+            content: document.getElementById('content').value
+        };
+
+        try {
+            const submitBtn = form.querySelector('.btn-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '제출 중...';
+
+            const response = await fetch('/api/v1/stories', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                closeCreateModal();
+                alert('사연이 성공적으로 등록되었습니다.');
+                window.location.href = '/stories';
+            } else {
+                alert('Failed to create story.');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error occurred while creating story.');
+        } finally {
+            const submitBtn = form.querySelector('.btn-submit');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '사연 남기기';
+        }
+    });
+
+    // ESC 키로 모달 닫기
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeCreateModal();
+        }
+    });
+</script>
 </body>
 </html>

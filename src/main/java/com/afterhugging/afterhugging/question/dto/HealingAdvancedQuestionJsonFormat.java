@@ -1,9 +1,10 @@
 package com.afterhugging.afterhugging.question.dto;
 
 import com.afterhugging.afterhugging.question.dto.enums.QuestionAdvancedCategory;
+import com.afterhugging.afterhugging.question.dto.temp.HealingQuestionJsonFormat;
 
-public record HealingQuestionJsonFormat(
+public record HealingAdvancedQuestionJsonFormat(
 	String text,
 	QuestionAdvancedCategory category,
-	boolean reversed) {
+	boolean reversed) implements HealingQuestionJsonFormat<QuestionAdvancedCategory> {
 }

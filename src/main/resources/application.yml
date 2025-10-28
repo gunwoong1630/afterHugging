@@ -1,1 +1,3 @@
-spring.application.name=afterHugging
+spring:
+  profiles:
+    active: dev

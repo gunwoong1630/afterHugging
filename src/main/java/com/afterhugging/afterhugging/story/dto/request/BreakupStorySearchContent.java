@@ -1,4 +1,11 @@
 package com.afterhugging.afterhugging.story.dto.request;
 
-public class BreakupStorySearchContent {
+import com.afterhugging.afterhugging.global.querydsl.enums.PostSearchRangeType;
+import com.afterhugging.afterhugging.global.querydsl.enums.PostSortType;
+
+public record BreakupStorySearchContent(
+	String keyword,
+	PostSearchRangeType postSearchRangeType,
+	PostSortType postSortType
+) {
 }

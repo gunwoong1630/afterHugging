@@ -2,11 +2,11 @@ package com.afterhugging.afterhugging.story.dto.response;
 
 import java.util.List;
 
-public record BreakupStoryCommentDetail(
+public record BreakupStoryCommentReadResponse(
 	List<BreakupStorySubCommentDetail> details,
 	Long commentId,
 	Long memberId,
-	String nickname,
+	String name,
 	String content
 ) {
 }

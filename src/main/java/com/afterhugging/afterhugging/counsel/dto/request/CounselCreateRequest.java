@@ -1,4 +1,6 @@
 package com.afterhugging.afterhugging.counsel.dto.request;
 
-public record CounselCreateRequest() {
+public record CounselCreateRequest(
+	String question
+) {
 }
