@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head>
+    <th:block th:replace="fragments/head :: common-head('AI 심리상담')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/counsels.css}">
+</head>
+
+<body>
+
+<header th:replace="fragments/head :: header"></header>
+<nav th:replace="fragments/head :: mobileMenu"></nav>
+
+<div class="counsel-wrapper">
+    <div class="counsel-header">
+        <h1 class="counsel-title">🤖 AI 심리 상담</h1>
+        <p class="counsel-subtitle">이별의 감정을 나누고 함께 치유해보세요</p>
+    </div>
+
+    <div class="chat-container" id="chat-container">
+        <div th:each="counsel : ${counselHistory}">
+            <div class="message-row" th:classappend="${counsel.role.getRoleName()}">
+                <div class="message">
+                    <p th:text="${counsel.text}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-container">
+        <input type="text" id="question-input" placeholder="당신의 마음을 나눠주세요...">
+        <button id="ask-button">전송</button>
+    </div>
+</div>
+
+<script>
+    const askButton = document.getElementById('ask-button');
+    const questionInput = document.getElementById('question-input');
+    const chatContainer = document.getElementById('chat-container');
+
+    askButton.addEventListener('click', () => {
+        const question = questionInput.value;
+        if (question.trim() === '') {
+            return;
+        }
+
+        appendMessage('user', question);
+        questionInput.value = '';
+        askButton.disabled = true;
+
+        // 타이핑 인디케이터 표시
+        showTypingIndicator();
+
+        fetch('/api/v1/counsels', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({question: question})
+        })
+            .then(response => response.text())
+            .then(data => {
+                removeTypingIndicator();
+                appendMessage('model', data);
+                askButton.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                removeTypingIndicator();
+                appendMessage('model', '죄송합니다. 일시적인 오류가 발생했습니다. 다시 시도해주세요.');
+                askButton.disabled = false;
+            });
+    });
+
+    questionInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && !askButton.disabled) {
+            askButton.click();
+        }
+    });
+
+    function appendMessage(role, text) {
+        const messageRow = document.createElement('div');
+        messageRow.classList.add('message-row', role);
+
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message');
+
+        const p = document.createElement('p');
+        p.textContent = text;
+
+        messageDiv.appendChild(p);
+        messageRow.appendChild(messageDiv);
+        chatContainer.appendChild(messageRow);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+        const messageRow = document.createElement('div');
+        messageRow.classList.add('message-row', 'model');
+        messageRow.id = 'typing-indicator';
+
+        const typingDiv = document.createElement('div');
+        typingDiv.classList.add('typing-indicator');
+        typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+        messageRow.appendChild(typingDiv);
+        chatContainer.appendChild(messageRow);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+
+    // 초기 로드 시 채팅창 아래로 스크롤
+    window.addEventListener('load', () => {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+</script>
+</body>
+</html>

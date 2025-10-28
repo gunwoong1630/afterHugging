@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <th:block th:replace="fragments/head :: common-head('대시보드')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/questions.css}">
+</head>
+<body>
+
+<header th:replace="fragments/head :: header"></header>
+<nav th:replace="fragments/head :: mobileMenu"></nav>
+
+<body>
+<div class="healing-wrapper">
+    <div class="page-header">
+        <h1 class="page-title">💭 마음 정리 체크</h1>
+        <p class="page-description">
+            현재 당신의 감정 상태를 솔직하게 선택해주세요.
+        </p>
+        <div class="page-counter" id="pageCounter"></div>
+    </div>
+
+    <form id="healingForm" class="healing-form">
+        <!-- 진행도 바 -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <!-- 질문 목록 (5개씩) -->
+        <div class="questions-list" id="questionsList"></div>
+
+        <!-- 하단 버튼 -->
+        <div class="form-actions" id="formActions">
+            <button type="button" class="btn btn-prev" id="prevBtn" onclick="previousPage()">이전</button>
+            <button type="button" class="btn btn-next" id="nextBtn" onclick="nextPage()">다음</button>
+        </div>
+
+        <p class="page-indicator" id="pageIndicator"></p>
+        <p class="info-text">
+            모든 질문에 답변하면 당신의 회복 상태를 분석한 결과를 보여드립니다.
+        </p>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    const allQuestions = /*[[${questions}]]*/ [];
+    const questionsPerPage = 5;
+    let currentPage = 0;
+    const answers = {};
+
+    // 초기화
+    function init() {
+        allQuestions.forEach(q => {
+            answers[q.id] = null;
+        });
+        displayCurrentPage();
+        updateProgress();
+    }
+
+    function displayCurrentPage() {
+        const start = currentPage * questionsPerPage;
+        const end = start + questionsPerPage;
+        const pageQuestions = allQuestions.slice(start, end);
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+        const isLastPage = currentPage === totalPages - 1;
+
+        const html = pageQuestions.map((q, idx) => `
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-number">Q${start + idx + 1}</div>
+                        <div class="question-text">${q.text}</div>
+                    </div>
+                    <div class="answer-options">
+                        ${[1, 2, 3, 4, 5].map(val => `
+                            <button type="button" class="answer-btn ${answers[q.id] === val ? 'selected' : ''}"
+                                    onclick="selectAnswer(${q.id}, ${val}, event)">
+                                <div class="answer-number">${val}</div>
+                                ${val === 1 ? '<div class="answer-label">매우<br>아니다</div>' : val === 5 ? '<div class="answer-label">매우<br>그렇다</div>' : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+        document.getElementById('questionsList').innerHTML = html;
+
+        // 버튼 컨테이너 초기화
+        const formActions = document.getElementById('formActions');
+        formActions.innerHTML = '';
+
+        if (isLastPage) {
+            // 마지막 페이지: 이전, 결과 보기
+            formActions.innerHTML = `
+                    <button type="button" class="btn btn-prev" onclick="previousPage()">이전</button>
+                    <button type="button" class="btn btn-submit" onclick="submitForm()">결과 보기</button>
+                `;
+        } else {
+            // 일반 페이지: 이전(첫페이지면 숨김), 다음
+            formActions.innerHTML = `
+                    <button type="button" class="btn btn-prev ${currentPage === 0 ? 'hidden' : ''}" onclick="previousPage()">이전</button>
+                    <button type="button" class="btn btn-next" onclick="nextPage()">다음</button>
+                `;
+        }
+
+        // 페이지 표시
+        const totalPagesText = Math.ceil(allQuestions.length / questionsPerPage);
+        document.getElementById('pageCounter').textContent = `${currentPage + 1} / ${totalPagesText}`;
+        document.getElementById('pageIndicator').textContent = `${start + 1} - ${Math.min(end, allQuestions.length)} / 총 ${allQuestions.length}개`;
+
+        updateProgress();
+    }
+
+    function selectAnswer(questionId, value, event) {
+        event.preventDefault();
+        answers[questionId] = value;
+        // 전체 페이지를 다시 렌더링하지 않고 해당 버튼만 업데이트
+        const buttons = event.currentTarget.parentElement.querySelectorAll('.answer-btn');
+        buttons.forEach(btn => btn.classList.remove('selected'));
+        event.currentTarget.classList.add('selected');
+    }
+
+    function nextPage() {
+        const start = currentPage * questionsPerPage;
+        const end = start + questionsPerPage;
+        const pageQuestions = allQuestions.slice(start, end);
+
+        // 현재 페이지의 모든 질문 답변 확인
+        const allAnswered = pageQuestions.every(q => answers[q.id] !== null);
+        if (!allAnswered) {
+            alert('모든 질문에 답변해주세요.');
+            return;
+        }
+
+        currentPage++;
+        displayCurrentPage();
+    }
+
+    function previousPage() {
+        if (currentPage > 0) {
+            currentPage--;
+            displayCurrentPage();
+        }
+    }
+
+    function submitForm() {
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+        const start = currentPage * questionsPerPage;
+        const end = start + questionsPerPage;
+        const pageQuestions = allQuestions.slice(start, end);
+
+        // 마지막 페이지의 모든 질문 답변 확인
+        const allAnswered = pageQuestions.every(q => answers[q.id] !== null);
+        if (!allAnswered) {
+            alert('모든 질문에 답변해주세요.');
+            return;
+        }
+
+        const answerArray = Object.entries(answers).map(([id, val]) => ({
+            id: parseInt(id),
+            val: val
+        }));
+
+        const submitBtn = event.target;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '결과 생성 중...';
+
+        fetch('/questions/basic/result', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(answerArray)
+        }).then(res => res.text())
+            .then(html => {
+                document.body.innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                submitBtn.disabled = false;
+                submitBtn.textContent = '결과 보기';
+                alert('오류가 발생했습니다. 다시 시도해주세요.');
+            });
+    }
+
+    function updateProgress() {
+        const answered = Object.values(answers).filter(v => v !== null).length;
+        const progressPercent = (answered / allQuestions.length) * 100;
+        document.getElementById('progressFill').style.width = progressPercent + '%';
+    }
+
+    // 페이지 로드 시 초기화
+    init();
+</script>
+</body>
+</html>

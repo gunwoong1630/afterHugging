@@ -1,0 +1,210 @@
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <th:block th:replace="fragments/head :: common-head('이별 메시지')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/messages.css}">
+</head>
+<body>
+
+<header th:replace="fragments/head :: header"></header>
+<nav th:replace="fragments/head :: mobileMenu"></nav>
+
+<div class="messages-wrapper">
+    <div class="page-header">
+        <h1 class="page-title">💌 이별 메시지</h1>
+        <p class="page-description">
+            전하고 싶었지만 하지 못했던 말을 남겨보세요.<br>
+            익명으로 보관되며, 당신의 감정을 차근차근 정리하는 데 도움이 될 거예요.
+        </p>
+    </div>
+
+    <!-- 메시지 목록 -->
+    <div class="messages-list">
+<!--        <div th:if="${messagePage.details != null and messagePage.details.size() > 0}" style="display: contents;">-->
+<!--            <div th:each="msg : ${messagePage.details}" class="message-preview" th:onclick="window.location.href='@{/messages/{id}(id=${msg.messageId})}'">-->
+<!--                <h2>-->
+<!--                    <a th:href="@{/messages/{id}(id=${msg.messageId})}" th:text="${msg.title}" onclick="event.stopPropagation()">메시지 제목</a>-->
+<!--                </h2>-->
+<!--                <div class="message-meta">-->
+<!--                    <div class="message-date" th:text="${msg.createdAt}">작성일</div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+        <div th:each="msg : ${messagePage.details}"
+             class="message-preview"
+             th:attr="data-id=${msg.messageId}">
+            <h2>
+                <a th:href="@{/messages/{id}(id=${msg.messageId})}"
+                   th:text="${msg.title}"
+                   onclick="event.stopPropagation()">메시지 제목</a>
+            </h2>
+            <div class="message-meta">
+                <div class="message-date" th:text="${msg.createdAt}">작성일</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 페이지네이션 -->
+    <div th:if="${messagePage.totalPages > 1}" class="pagination-wrapper">
+        <div class="pagination">
+            <a th:if="${messagePage.page > 0}"
+               th:href="@{/messages(page=${messagePage.page - 1}, size=${messagePage.size})}">← 이전</a>
+
+            <span th:each="i : ${#numbers.sequence(0, messagePage.totalPages - 1)}">
+                <a th:if="${i != messagePage.page}"
+                   th:href="@{/messages(page=${i}, size=${messagePage.size})}"
+                   th:text="${i + 1}">1</a>
+                <span th:if="${i == messagePage.page}" th:text="${i + 1}"></span>
+            </span>
+
+            <a th:if="${messagePage.page < messagePage.totalPages - 1}"
+               th:href="@{/messages(page=${messagePage.page + 1}, size=${messagePage.size})}">다음 →</a>
+        </div>
+    </div>
+</div>
+
+<!-- 메시지 작성 버튼 (우측 하단 고정) -->
+<button class="create-btn-fixed" id="openModalBtn" title="메시지 작성">✍️</button>
+
+<!-- 메시지 작성 모달 -->
+<div class="modal" id="messageModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">메시지 작성</h2>
+            <button class="modal-close" id="closeModalBtn">✕</button>
+        </div>
+
+        <form id="message-form">
+            <div class="form-group">
+                <label for="title">제목</label>
+                <input type="text" id="title" name="title" placeholder="예: 마지막으로 하고 싶던 말" required>
+                <div class="form-hint">메시지의 주제를 정해보세요</div>
+            </div>
+
+            <div class="form-group">
+                <label for="content">내용</label>
+                <textarea id="content" name="content" placeholder="당신의 마음을 자유롭게 표현해보세요..." required></textarea>
+                <div class="form-hint">익명으로 보관됩니다</div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="save-location" name="save-location">
+                    내 위치를 메시지에 저장하기
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">메시지 남기기</button>
+                <button type="button" class="cancel-btn" id="cancelModalBtn">취소</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('messageModal');
+    const form = document.getElementById('message-form');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const saveLocationCheckbox = document.getElementById('save-location');
+
+    let currentPosition = null;
+
+    // 모달 열기/닫기
+    openModalBtn.addEventListener('click', () => modal.classList.add('active'));
+    function closeModal() { modal.classList.remove('active'); form.reset(); }
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape' && modal.classList.contains('active')) closeModal(); });
+
+    // 위치 요청 함수
+    async function requestLocation() {
+        if (!navigator.geolocation) return null;
+        return new Promise(resolve => {
+            navigator.geolocation.getCurrentPosition(
+                position => resolve(position.coords),
+                error => resolve(null) // 거부되면 null 반환
+            );
+        });
+    }
+
+    // 폼 제출
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        let latitude = null;
+        let longitude = null;
+
+        if(saveLocationCheckbox.checked) {
+            if(!currentPosition) {
+                currentPosition = await requestLocation();
+            }
+            if(currentPosition) {
+                latitude = currentPosition.latitude;
+                longitude = currentPosition.longitude;
+            } else {
+                // 위치 허용 안 됐을 경우 0.0으로 대체
+                latitude = 0.0;
+                longitude = 0.0;
+            }
+        }
+
+        const payload = {
+            title: document.getElementById('title').value,
+            content: document.getElementById('content').value,
+            latitude: latitude,
+            longitude: longitude
+        };
+
+        const submitBtn = form.querySelector('.submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '전송 중...';
+
+        try {
+            const response = await fetch('/api/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if(response.ok){
+                showSuccessMessage('메시지가 저장되었습니다 💙');
+                closeModal();
+                setTimeout(()=>window.location.href='/messages',1500);
+            } else {
+                showErrorMessage('메시지 저장에 실패했습니다');
+                submitBtn.disabled = false; submitBtn.textContent='메시지 남기기';
+            }
+        } catch(error){
+            console.error('Error:', error);
+            showErrorMessage('오류가 발생했습니다');
+            submitBtn.disabled = false; submitBtn.textContent='메시지 남기기';
+        }
+    });
+
+    function showSuccessMessage(message){
+        const msgEl = document.createElement('div');
+        msgEl.className='success-message';
+        msgEl.textContent=message;
+        document.body.appendChild(msgEl);
+        setTimeout(()=>msgEl.remove(),3000);
+    }
+
+    function showErrorMessage(message){
+        alert(message);
+    }
+
+    document.querySelectorAll('.message-preview').forEach(div => {
+        div.addEventListener('click', () => {
+            const id = div.getAttribute('data-id');
+            window.location.href = `/messages/${id}`;
+        });
+    });
+
+</script>
+
+</body>
+</html>

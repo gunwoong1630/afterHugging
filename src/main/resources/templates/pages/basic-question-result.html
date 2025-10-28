@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <th:block th:replace="fragments/head :: common-head('간단 테스트 결과')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/basic-question-result.css}">
+</head>
+<body>
+
+<div class="result-wrapper">
+    <div class="result-container">
+        <!-- 헤더 -->
+        <div class="result-header">
+            <h1 class="result-title">💭 테스트 결과</h1>
+            <p class="result-subtitle">당신의 감정 상태를 분석했습니다</p>
+        </div>
+
+        <!-- 점수 섹션 -->
+        <div class="score-section">
+            <div class="score-label">총 점수</div>
+            <div class="score-value" th:text="${result.score}">75</div>
+            <div class="score-max">/ 100점</div>
+            <div class="score-bar">
+                <div class="score-bar-fill" th:style="${'--fill-percent: ' + (result.score) + '%'}"></div>
+            </div>
+        </div>
+
+        <!-- 감정 단계 -->
+        <div class="stage-section">
+            <div class="stage-header">
+                <div class="stage-label">현재 감정 단계</div>
+                <div class="stage-name" th:text="${result.stage}">수용</div>
+            </div>
+        </div>
+
+        <!-- 감정 설명 -->
+        <div class="description-box">
+            <div class="description-label">💬 감정 상태 분석</div>
+            <div class="description-text" th:text="${result.stageDesc}">감정 설명이 여기에 나타납니다</div>
+        </div>
+
+        <!-- 액션 버튼 -->
+        <div class="action-buttons">
+            <a href="/questions" class="btn btn-back">다시 테스트하기</a>
+            <a href="/" class="btn btn-home">홈으로</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

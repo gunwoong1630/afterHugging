@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Breakup Stories</title>
+</head>
+<body>
+<h1>Breakup Stories</h1>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>recommendCnt</th>
+        <th>Created At</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 리스트 반복 -->
+    <tr th:each="preview : ${previews.details}"
+        th:onclick="'window.location.href=\'/stories/' + ${preview.id} + '\';'"
+        style="cursor: pointer;">
+        <td th:text="${preview.id}">1</td>
+        <td th:text="${preview.title}">title</td>
+        <td th:text="${preview.recommendCnt}">0</td>
+        <td th:text="${preview.createdAt}">2025-09-29 21:00</td>
+    </tr>
+    </tbody>
+</table>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Created At</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 리스트 반복 -->
+    <tr th:each="story : ${stories.details}"
+        th:onclick="'window.location.href=\'/stories/' + ${story.storyId} + '\';'"
+        style="cursor: pointer;">
+        <td th:text="${story.storyId}">1</td>
+        <td th:text="${story.title}">Title</td>
+        <td th:text="${story.createdAt}">2025-09-29 21:00</td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- 페이징 -->
+<div>
+    <span th:text="'Page ' + ${stories.page + 1} + ' of ' + ${stories.totalPages}"></span>
+
+    <div>
+        <a th:if="${true}"
+           th:href="@{/stories(page=${stories.page - 1}, size=${stories.size})}">Previous</a>
+
+        <a th:if="${true}"
+           th:href="@{/stories(page=${stories.page + 1}, size=${stories.size})}">Next</a>
+    </div>
+</div>
+
+</body>
+</html>

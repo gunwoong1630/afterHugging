@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfterHug - 로그인</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f1f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 50px 40px;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #5b9fbf 0%, #7ab3d0 50%, #8fc4d9 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 6px 20px rgba(91, 159, 191, 0.25);
+        }
+
+        .brand-name {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4a7f9e 0%, #5b9fbf 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: #7ab3d0;
+            font-weight: 500;
+        }
+
+        .welcome-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 40px;
+        }
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .login-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Google 로그인 */
+        .login-btn.google {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .login-btn.google:hover {
+            background: #f8f9fa;
+            border-color: #bbb;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .login-btn.google::before {
+            content: '🔍';
+            font-size: 18px;
+        }
+
+        /* Kakao 로그인 */
+        .login-btn.kakao {
+            background: #FEE500;
+            color: #000;
+        }
+
+        .login-btn.kakao:hover {
+            background: #ffeb3b;
+            box-shadow: 0 6px 20px rgba(254, 229, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .login-btn.kakao::before {
+            content: '☕';
+            font-size: 18px;
+        }
+
+        /* Naver 로그인 */
+        .login-btn.naver {
+            background: #06C755;
+            color: white;
+        }
+
+        .login-btn.naver:hover {
+            background: #05b84b;
+            box-shadow: 0 6px 20px rgba(6, 199, 85, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .login-btn.naver::before {
+            content: '✓';
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .privacy-notice {
+            font-size: 12px;
+            color: #aaa;
+            text-align: center;
+            margin-top: 24px;
+            line-height: 1.5;
+        }
+
+        .privacy-notice a {
+            color: #7ab3d0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .privacy-notice a:hover {
+            text-decoration: underline;
+        }
+
+        /* 반응형 */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 40px 24px;
+            }
+
+            .login-header {
+                margin-bottom: 40px;
+            }
+
+            .brand-name {
+                font-size: 28px;
+            }
+
+            .welcome-text {
+                font-size: 18px;
+            }
+
+            .login-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <div class="logo-section">
+            <div class="logo-icon">🤗</div>
+            <div>
+                <div class="brand-name">AfterHug</div>
+                <div class="tagline">After Hugging</div>
+            </div>
+        </div>
+        <h1 class="welcome-text">다시 시작할 준비가 되셨나요?</h1>
+        <p class="description">
+            이별의 아픔을 함께 나누고,<br>
+            천천히 치유해보세요.
+        </p>
+    </div>
+
+    <div class="login-buttons">
+        <a th:href="@{/oauth2/authorization/google}" class="login-btn google">Google 로그인</a>
+        <a th:href="@{/oauth2/authorization/kakao}" class="login-btn kakao">Kakao 로그인</a>
+        <a th:href="@{/oauth2/authorization/naver}" class="login-btn naver">Naver 로그인</a>
+    </div>
+
+    <div class="privacy-notice">
+        로그인하면 <a href="#">개인정보보호정책</a>과<br>
+        <a href="#">서비스 이용약관</a>에 동의하는 것입니다.
+    </div>
+</div>
+</body>
+</html>
