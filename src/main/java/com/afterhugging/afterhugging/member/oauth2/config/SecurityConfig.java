@@ -24,7 +24,7 @@ public class SecurityConfig {
 		http.csrf(CsrfConfigurer::disable);
 
 		http.authorizeHttpRequests(req -> req
-			.requestMatchers("/css/**", "/js/**", "/login", "/", "/stories/**", "/messages/**", "/questions/**")
+			.requestMatchers("/css/**", "/js/**", "/login", "/", "/stories/**", "/messages/**", "/questions/**","/sitemap.xml","/robots.txt")
 			.permitAll()
 			.anyRequest()
 			.authenticated());
