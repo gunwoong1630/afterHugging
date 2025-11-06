@@ -2,6 +2,7 @@ package com.afterhugging.afterhugging.global.config;
 
 import java.time.LocalDateTime;
 
+import groovy.util.logging.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,8 +24,10 @@ import com.afterhugging.afterhugging.story.repository.BreakupStorySubCommentRepo
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 
+@lombok.extern.slf4j.Slf4j
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class DataInitializer implements CommandLineRunner {
 	private final BreakupStoryRepository breakupStoryRepository;
 	private final MemberRepository memberRepository;
@@ -81,6 +84,8 @@ public class DataInitializer implements CommandLineRunner {
 				breakupMessageRepository.save(BreakupStoryMessageMother.mock(i));
 			}
 		}
+
+        log.debug("[gwj] : data init success");
 	}
 
 }

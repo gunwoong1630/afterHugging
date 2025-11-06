@@ -33,6 +33,8 @@ public class MemberController {
 
 	@GetMapping("/profile/setup")
 	public String setupProfile(@AuthenticationPrincipal CustomOAuth2User member, Model model) {
+		model.addAttribute("username", member.getUsername());
+		model.addAttribute("email", member.getEmail());
 		model.addAttribute("nickname", memberService.findNickname(member.getMemberId()));
 		return "members/profile-setup";
 	}

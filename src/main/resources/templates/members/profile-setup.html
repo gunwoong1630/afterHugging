@@ -266,6 +266,15 @@
         <!-- 에러 메시지 (필요시) -->
         <!-- <div class="error-message">✗ 닉네임은 2자 이상 20자 이하여야 합니다.</div> -->
 
+        <div class="current-nickname" th:if="${username != null}">
+            <span class="current-nickname-label">계정 이름</span>
+            <div class="current-nickname-value" th:text="${username}">미설정</div>
+        </div>
+        <div class="current-nickname" th:if="${email != null}">
+            <span class="current-nickname-label">이메일</span>
+            <div class="current-nickname-value" th:text="${email}">미설정</div>
+        </div>
+
         <!-- 현재 닉네임 표시 -->
         <div class="current-nickname">
             <span class="current-nickname-label">현재 닉네임</span>

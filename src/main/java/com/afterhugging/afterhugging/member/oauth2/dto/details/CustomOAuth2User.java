@@ -14,32 +14,36 @@ import lombok.Getter;
 
 @Getter
 public class CustomOAuth2User implements OAuth2User {
-	private final Long memberId;
-	private final CustomOAuth2ProviderDetails authDetail;
-	private final Collection<? extends GrantedAuthority> authorities;
+    private final Long memberId;
+    private final CustomOAuth2ProviderDetails authDetail;
+    private final Collection<? extends GrantedAuthority> authorities;
 
-	public CustomOAuth2User(Member member, CustomOAuth2ProviderDetails authDetail) {
-		this.memberId = member.getId();
-		this.authDetail = authDetail;
-		this.authorities = Collections.singletonList(new SimpleGrantedAuthority(member.getRole().getAuthority()));
-	}
+    public CustomOAuth2User(Member member, CustomOAuth2ProviderDetails authDetail) {
+        this.memberId = member.getId();
+        this.authDetail = authDetail;
+        this.authorities = Collections.singletonList(new SimpleGrantedAuthority(member.getRole().getAuthority()));
+    }
 
-	@Override
-	public Map<String, Object> getAttributes() {
-		return authDetail.getAttributes();
-	}
+    @Override
+    public Map<String, Object> getAttributes() {
+        return authDetail.getAttributes();
+    }
 
-	@Override
-	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return authorities;
-	}
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return authorities;
+    }
 
-	@Override
-	public String getName() {
-		return authDetail.getId();
-	}
+    @Override
+    public String getName() {
+        return authDetail.getId();
+    }
 
-	public String getNickname() {
-		return authDetail.getUsername();
-	}
+    public String getUsername() {
+        return authDetail.getUsername();
+    }
+
+    public String getEmail() {
+        return authDetail.getEmail();
+    }
 }
