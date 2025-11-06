@@ -1,22 +1,24 @@
 package com.afterhugging.afterhugging.global.controller;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import com.afterhugging.afterhugging.member.oauth2.dto.details.CustomOAuth2User;
+import com.afterhugging.afterhugging.message.service.BreakupMessageService;
+import com.afterhugging.afterhugging.story.service.BreakupStoryService;
 
 import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
-public class HomeController {
+public class IndexController {
+	private final BreakupStoryService breakupStoryService;
+	private final BreakupMessageService breakupMessageService;
 
 	@GetMapping
-	public String home(@AuthenticationPrincipal CustomOAuth2User user, Model model) {
-		model.addAttribute("provider", user.getAuthDetail() != null ? user.getAuthDetail().getType() : "NONE");
-		model.addAttribute("name", user != null ? user.getUserName() : "GUEST");
-		return "home";
+	public String index(Model model) {
+		model.addAttribute("storyPreviews", breakupStoryService.readBreakupStoryPreviews());
+		model.addAttribute("messagePreviews", breakupMessageService.readBreakupMessagePreviews());
+		return "pages/dashboard";
 	}
 }

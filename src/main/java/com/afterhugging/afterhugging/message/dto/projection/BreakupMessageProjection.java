@@ -1,4 +1,9 @@
 package com.afterhugging.afterhugging.message.dto.projection;
 
-public record BreakupMessageProjection() {
+import java.time.LocalDateTime;
+
+public record BreakupMessageProjection(
+	Long messageId,
+	String title,
+	LocalDateTime createdAt) {
 }

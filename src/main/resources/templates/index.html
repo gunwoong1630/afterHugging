@@ -1,10 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: common-head('AfterHug','')}"></head>
+
 <body>
-$END$
+<!-- 네비게이션 -->
+<nav th:replace="~{fragments/navbarLegacy :: navbar}"></nav>
+
+<!-- 본문 -->
+<main>
+    <h1>"이별은 끝이 아니라, 새로운 시작을 위한 준비입니다."</h1>
+    <p>AfterHug는 당신의 아픔을 함께 나누고, 새로운 시작을 응원합니다.</p>
+    <a href="/stories">사연 남기기</a>
+    <a href="/messages">편지 남기기</a>
+    <a href="/counsels">이별 상담</a>
+    <a href="/questions">이별 자기진단</a>
+</main>
+
+<!-- 푸터 -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

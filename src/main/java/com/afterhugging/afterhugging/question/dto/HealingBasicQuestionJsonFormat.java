@@ -1,9 +1,18 @@
 package com.afterhugging.afterhugging.question.dto;
 
-import com.afterhugging.afterhugging.question.dto.enums.QuestionAdvancedCategory;
+import com.afterhugging.afterhugging.question.dto.enums.QuestionBasicCategory;
+import com.afterhugging.afterhugging.question.dto.temp.HealingQuestionJsonFormat;
 
-public record HealingAdvancedQuestionJsonFormat(
+public record HealingBasicQuestionJsonFormat(
 	String text,
-	QuestionAdvancedCategory category,
-	boolean reversed) {
+	QuestionBasicCategory type) implements HealingQuestionJsonFormat<QuestionBasicCategory> {
+	@Override
+	public boolean reversed() {
+		return type == QuestionBasicCategory.NEGATIVE;
+	}
+
+	@Override
+	public QuestionBasicCategory category() {
+		return type;
+	}
 }

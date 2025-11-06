@@ -11,6 +11,7 @@
 <header th:replace="fragments/head :: header"></header>
 <nav th:replace="fragments/head :: mobileMenu"></nav>
 
+
 <div class="counsel-wrapper">
     <div class="counsel-header">
         <h1 class="counsel-title">🤖 AI 심리 상담</h1>
@@ -18,6 +19,7 @@
     </div>
 
     <div class="chat-container" id="chat-container">
+        <!-- 이전 상담 내용이 여기에 표시됩니다 -->
         <div th:each="counsel : ${counselHistory}">
             <div class="message-row" th:classappend="${counsel.role.getRoleName()}">
                 <div class="message">
@@ -28,6 +30,7 @@
     </div>
 
     <div class="input-container">
+        <button id="reset-button" title="상담 내역 초기화">🔄 초기화</button>
         <input type="text" id="question-input" placeholder="당신의 마음을 나눠주세요...">
         <button id="ask-button">전송</button>
     </div>
@@ -35,9 +38,48 @@
 
 <script>
     const askButton = document.getElementById('ask-button');
+    const resetButton = document.getElementById('reset-button');
     const questionInput = document.getElementById('question-input');
     const chatContainer = document.getElementById('chat-container');
 
+    // 리셋 버튼 클릭 이벤트
+    resetButton.addEventListener('click', () => {
+        if (confirm('상담 내역을 모두 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+            resetButton.disabled = true;
+
+            fetch('/api/v1/counsels', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (response.ok) {
+                        // 채팅창 초기화
+                        chatContainer.innerHTML = '';
+                        const welcomeRow = document.createElement('div');
+                        welcomeRow.classList.add('message-row', 'model');
+                        welcomeRow.innerHTML = `
+                            <div class="message">
+                                <p>상담 내역이 초기화되었습니다. 새로운 상담을 시작하세요. 💙</p>
+                            </div>
+                        `;
+                        chatContainer.appendChild(welcomeRow);
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    } else {
+                        alert('초기화에 실패했습니다. 다시 시도해주세요.');
+                    }
+                    resetButton.disabled = false;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('오류가 발생했습니다. 다시 시도해주세요.');
+                    resetButton.disabled = false;
+                });
+        }
+    });
+
+    // 질문 전송 이벤트
     askButton.addEventListener('click', () => {
         const question = questionInput.value;
         if (question.trim() === '') {
@@ -72,12 +114,14 @@
             });
     });
 
+    // 엔터키로 전송
     questionInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter' && !askButton.disabled) {
             askButton.click();
         }
     });
 
+    // 메시지 추가
     function appendMessage(role, text) {
         const messageRow = document.createElement('div');
         messageRow.classList.add('message-row', role);
@@ -94,6 +138,7 @@
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
+    // 타이핑 인디케이터 표시
     function showTypingIndicator() {
         const messageRow = document.createElement('div');
         messageRow.classList.add('message-row', 'model');
@@ -108,6 +153,7 @@
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
+    // 타이핑 인디케이터 제거
     function removeTypingIndicator() {
         const typingIndicator = document.getElementById('typing-indicator');
         if (typingIndicator) {
@@ -120,5 +166,7 @@
         chatContainer.scrollTop = chatContainer.scrollHeight;
     });
 </script>
+
 </body>
+
 </html>

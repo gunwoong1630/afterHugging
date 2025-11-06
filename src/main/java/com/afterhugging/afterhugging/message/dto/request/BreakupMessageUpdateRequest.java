@@ -1,10 +1,8 @@
 package com.afterhugging.afterhugging.message.dto.request;
 
-public record BreakupMessageCreateRequest(
+public record BreakupMessageUpdateRequest(
+	Long messageId,
 	String title,
-	String content,
-	Long memberId,
-	Double latitude,
-	Double longitude
+	String content
 ) {
 }

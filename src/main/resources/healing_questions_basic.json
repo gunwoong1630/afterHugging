@@ -1,0 +1,82 @@
+[
+  {
+    "text": "나는 이별을 받아들이고 내 마음이 점점 안정된다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "이별 때문에 하루하루가 힘들다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "감정을 솔직하게 표현할 수 있다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "작은 일에도 쉽게 화가 난다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "나는 힘든 상황에서도 다시 일어설 수 있다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "이별 후 무기력하고 의욕이 없다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "미래에도 좋은 일이 생길 것이라 믿는다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "앞으로의 삶이 막막하게 느껴진다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "가족과 친구에게 내 감정을 나눌 수 있다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "사람들과의 관계가 불편하고 거리를 둔다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "나는 이별 후에도 내 삶의 균형을 유지하려 노력한다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "감정적으로 힘들 때 아무것도 하기 싫다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "내 감정을 솔직하게 받아들이고 조절할 수 있다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "감정이 들쭉날쭉해서 혼란스럽다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "과거의 아픔을 성장의 기회로 삼는다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "이별로 인해 내 자신이 초라하게 느껴진다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "나는 앞으로의 나를 기대한다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "앞으로 행복할 수 있을지 불안하다.",
+    "type": "NEGATIVE"
+  },
+  {
+    "text": "사람들과의 교류가 나를 회복시킨다.",
+    "type": "POSITIVE"
+  },
+  {
+    "text": "타인의 도움을 받는 것이 부담스럽다.",
+    "type": "NEGATIVE"
+  }
+]

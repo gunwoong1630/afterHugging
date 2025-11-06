@@ -1,13 +1,20 @@
 package com.afterhugging.afterhugging.message.dto.response;
 
-import java.time.LocalDateTime;
+import com.afterhugging.afterhugging.global.utils.TimeUtils;
+import com.afterhugging.afterhugging.message.dto.projection.BreakupMessageProjection;
 
-public record BreakupMessageReadRawResponse(
+public record BreakupMessageReadResponse(
 	Long messageId,
-	String nickname,
 	String title,
-	String content,
-	Long s2CellId,
-	LocalDateTime createdAt
+	String createdAt
 ) {
+
+	public static BreakupMessageReadResponse from(BreakupMessageProjection projection) {
+		return new BreakupMessageReadResponse(
+			projection.messageId(),
+			projection.title(),
+			TimeUtils.friendlyDateFormatFrom(projection.createdAt())
+		);
+	}
+
 }

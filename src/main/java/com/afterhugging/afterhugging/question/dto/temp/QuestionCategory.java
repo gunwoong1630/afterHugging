@@ -1,4 +1,4 @@
-package com.afterhugging.afterhugging.question.dto;
+package com.afterhugging.afterhugging.question.dto.temp;
 
 public interface QuestionCategory {
 }

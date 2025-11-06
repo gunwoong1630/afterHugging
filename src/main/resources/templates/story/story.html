@@ -1,66 +1,194 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <title>Breakup Stories</title>
+    <th:block th:replace="fragments/head :: common-head('상세 사연')"></th:block>
+    <link rel="stylesheet" th:href="@{/css/story.css}">
 </head>
 <body>
-<h1>Breakup Stories</h1>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Title</th>
-        <th>recommendCnt</th>
-        <th>Created At</th>
-    </tr>
-    </thead>
-    <tbody>
-    <!-- 리스트 반복 -->
-    <tr th:each="preview : ${previews.details}"
-        th:onclick="'window.location.href=\'/stories/' + ${preview.id} + '\';'"
-        style="cursor: pointer;">
-        <td th:text="${preview.id}">1</td>
-        <td th:text="${preview.title}">title</td>
-        <td th:text="${preview.recommendCnt}">0</td>
-        <td th:text="${preview.createdAt}">2025-09-29 21:00</td>
-    </tr>
-    </tbody>
-</table>
+<header th:replace="fragments/head :: header"></header>
+<nav th:replace="fragments/head :: mobileMenu"></nav>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Title</th>
-        <th>Created At</th>
-    </tr>
-    </thead>
-    <tbody>
-    <!-- 리스트 반복 -->
-    <tr th:each="story : ${stories.details}"
-        th:onclick="'window.location.href=\'/stories/' + ${story.storyId} + '\';'"
-        style="cursor: pointer;">
-        <td th:text="${story.storyId}">1</td>
-        <td th:text="${story.title}">Title</td>
-        <td th:text="${story.createdAt}">2025-09-29 21:00</td>
-    </tr>
-    </tbody>
-</table>
+<div class="container">
+    <!-- 사연 콘텐츠 -->
+    <div class="story-content-wrapper">
+        <div class="story-header">
+            <h1 class="story-title" th:text="${story.title}">Story Title</h1>
+            <div class="story-meta">
+                <div class="story-meta-item">
+                    <span>작성자:</span>
+                    <span th:text="${story.nickname}">Anonymous</span>
+                </div>
+                <div class="story-meta-item">
+                    <span>조회수:</span>
+                    <span th:text="${story.viewCnt}">0</span>
+                </div>
+                <div class="story-meta-item">
+                    <span>작성일:</span>
+                    <span th:text="${story.createdAt}">2025-09-29</span>
+                </div>
+            </div>
+        </div>
 
-<!-- 페이징 -->
-<div>
-    <span th:text="'Page ' + ${stories.page + 1} + ' of ' + ${stories.totalPages}"></span>
+        <div class="story-body" th:text="${story.content}">Story content...</div>
 
-    <div>
-        <a th:if="${true}"
-           th:href="@{/stories(page=${stories.page - 1}, size=${stories.size})}">Previous</a>
+        <div class="story-footer">
+            <div class="recommend-section">
+                    <span class="recommend-count">
+                        ❤️ <span th:id="'recommendCnt-' + ${story.storyId}" th:text="${story.recommendCnt}">0</span>
+                    </span>
+                <button class="recommend-btn"
+                        th:if="${loggedIn}"
+                        th:id="'recommendBtn-' + ${story.storyId}"
+                        th:classappend="${recommended} ? 'active' : ''"
+                        th:text="${recommended} ? '❤️ 취소' : '🤍 추천'"
+                        th:onclick="'toggleRecommend(' + ${story.storyId} + ')'">
+                    추천
+                </button>
 
-        <a th:if="${true}"
-           th:href="@{/stories(page=${stories.page + 1}, size=${stories.size})}">Next</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 댓글 섹션 -->
+    <div class="comments-section">
+        <h2 class="comments-title">💬 댓글</h2>
+
+        <!-- 댓글 작성 폼 -->
+        <form class="comment-form" id="comment-form" onsubmit="return false;">
+            <input type="hidden" name="storyId" th:value="${story.storyId}" />
+            <div class="comment-form-group">
+                <textarea name="content" placeholder="당신의 생각을 나눠주세요..."></textarea>
+                <div class="comment-form-actions">
+                    <button type="submit" class="comment-form-btn">댓글 작성</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- 댓글 목록 -->
+        <div class="comments-list">
+            <!-- 동적 댓글 -->
+            <div th:each="comment : ${comments.details}" class="comment">
+                <div class="comment-header" th:onclick="'toggleReplyForm(' + ${comment.commentId} + ')'" style="cursor: pointer;">
+                    <span class="comment-name" th:text="${comment.name}">User</span>
+<!--                    <span class="comment-date" th:text="${comment.createdAt}">2025-09-29</span>-->
+                </div>
+                <div class="comment-content" th:text="${comment.content}" th:onclick="'toggleReplyForm(' + ${comment.commentId} + ')'" style="cursor: pointer;">Comment content...</div>
+
+                <!-- 대댓글 -->
+                <div class="sub-comments">
+                    <div th:each="subComment : ${comment.details}" class="sub-comment" th:onclick="'toggleReplyForm(' + ${comment.commentId} + '); event.stopPropagation();'" style="cursor: pointer;">
+                        <div class="sub-comment-header">
+                            <span class="sub-comment-name" th:text="${subComment.name}">Reply User</span>
+<!--                            <span class="comment-date" th:text="${subComment.createdAt}">2025-09-29</span>-->
+                        </div>
+                        <div class="sub-comment-content" th:text="${subComment.content}">Reply content...</div>
+                    </div>
+                </div>
+
+                <!-- 대댓글 작성 폼 -->
+                <form th:id="'reply-form-' + ${comment.commentId}" class="reply-form"
+                      th:onsubmit="'submitSubComment(' + ${comment.commentId} + '); return false;'">
+                    <textarea name="content" placeholder="답글을 작성해주세요..."></textarea>
+                    <div class="reply-form-actions">
+                        <button type="submit" class="reply-form-btn">작성</button>
+                        <button type="button" class="reply-cancel-btn" th:onclick="'toggleReplyForm(' + ${comment.commentId} + '); event.stopPropagation();'">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
+<script>
+    function toggleRecommend(storyId) {
+        const btn = document.getElementById('recommendBtn-' + storyId);
+        const span = document.getElementById('recommendCnt-' + storyId);
+        const isRecommended = btn.classList.contains('active');
+
+        fetch('/api/v1/stories/recommend/' + storyId, { method: 'GET' })
+            .then(response => {
+                if(response.ok) {
+                    let count = parseInt(span.textContent);
+                    if(isRecommended) {
+                        span.textContent = count - 1;
+                        btn.textContent = '🤍 추천';
+                        btn.classList.remove('active');
+                    } else {
+                        span.textContent = count + 1;
+                        btn.textContent = '❤️ 취소';
+                        btn.classList.add('active');
+                    }
+                } else {
+                    alert('추천 처리 실패');
+                }
+            })
+            .catch(err => alert('추천 처리 실패'));
+    }
+
+    document.getElementById('comment-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const storyId = this.elements['storyId'].value;
+        const content = this.elements['content'].value;
+
+        if(!content.trim()) {
+            alert('댓글을 입력해주세요');
+            return;
+        }
+
+        fetch('/api/v1/stories/' + storyId + '/comments', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ content: content })
+        })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('댓글 작성 실패');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding comment:', error);
+                alert('댓글 작성 실패');
+            });
+    });
+
+    function toggleReplyForm(commentId) {
+        const form = document.getElementById('reply-form-' + commentId);
+        form.classList.toggle('active');
+    }
+
+    function submitSubComment(commentId) {
+        const form = document.getElementById('reply-form-' + commentId);
+        const content = form.elements['content'].value;
+
+        if(!content.trim()) {
+            alert('답글을 입력해주세요');
+            return;
+        }
+
+        fetch('/api/v1/stories/' + commentId + '/subcomments', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ content: content })
+        })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('답글 작성 실패');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding sub-comment:', error);
+                alert('답글 작성 실패');
+            });
+    }
+</script>
 </body>
 </html>

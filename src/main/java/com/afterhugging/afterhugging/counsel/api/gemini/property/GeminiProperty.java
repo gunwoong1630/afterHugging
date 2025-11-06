@@ -1,4 +1,4 @@
-package com.afterhugging.afterhugging.global.api.gemini.property;
+package com.afterhugging.afterhugging.counsel.api.gemini.property;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

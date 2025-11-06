@@ -1,11 +1,11 @@
 package com.afterhugging.afterhugging.question.dto;
 
-import com.afterhugging.afterhugging.question.dto.enums.QuestionAdvancedCategory;
+import com.afterhugging.afterhugging.question.dto.enums.QuestionBasicCategory;
 
-public record HealingAdvancedQuestionDetail(
+public record HealingBasicQuestionDetail(
 	int id,
 	String text,
-	QuestionAdvancedCategory category,
+	QuestionBasicCategory category,
 	boolean reversed
 ) {
 }

@@ -2,8 +2,8 @@ package com.afterhugging.afterhugging.global.exception.type;
 
 import com.afterhugging.afterhugging.global.exception.message.ExceptionMessage;
 
-public class StoryException extends CustomException{
-	public StoryException(ExceptionMessage message) {
+public class MessageException extends CustomException{
+	public MessageException(ExceptionMessage message) {
 		super(message);
 	}
 }

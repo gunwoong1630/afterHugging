@@ -1,10 +1,365 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로필 설정 - AfterHug</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f1f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5b9fbf 0%, #7ab3d0 100%);
+            color: white;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 32px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .current-nickname {
+            background: #f0f4f8;
+            border-left: 4px solid #5b9fbf;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .current-nickname-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .current-nickname-value {
+            font-size: 18px;
+            color: #4a7f9e;
+            font-weight: 700;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8f1f5;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #5b9fbf;
+            box-shadow: 0 0 0 3px rgba(91, 159, 191, 0.1);
+            background: white;
+        }
+
+        .form-input::placeholder {
+            color: #bdc3c7;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 6px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #5b9fbf 0%, #7ab3d0 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(91, 159, 191, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border: 1px solid #b3d9e8;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #4a7f9e;
+            line-height: 1.6;
+        }
+
+        .info-box-icon {
+            margin-right: 6px;
+        }
+
+        .error-message {
+            background: #fadbd8;
+            border: 1px solid #f5b7b1;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #c0392b;
+        }
+
+        .success-message {
+            background: #d5f4e6;
+            border: 1px solid #a9dfbf;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #27ae60;
+        }
+
+        .character-count {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .char-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #f0f4f8;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .char-indicator.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* 반응형 */
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 32px 20px;
+            }
+
+            .header-icon {
+                font-size: 40px;
+                margin-bottom: 12px;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .content {
+                padding: 24px 16px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-$END$
+<div class="container">
+    <div class="header">
+        <div class="header-icon">👤</div>
+        <h1 class="header-title">프로필 설정</h1>
+        <p class="header-subtitle">당신의 닉네임을 설정하세요</p>
+    </div>
+
+    <div class="content">
+        <!-- 성공 메시지 (필요시) -->
+        <!-- <div class="success-message">✓ 닉네임이 성공적으로 변경되었습니다.</div> -->
+
+        <!-- 에러 메시지 (필요시) -->
+        <!-- <div class="error-message">✗ 닉네임은 2자 이상 20자 이하여야 합니다.</div> -->
+
+        <div class="current-nickname" th:if="${username != null}">
+            <span class="current-nickname-label">계정 이름</span>
+            <div class="current-nickname-value" th:text="${username}">미설정</div>
+        </div>
+        <div class="current-nickname" th:if="${email != null}">
+            <span class="current-nickname-label">이메일</span>
+            <div class="current-nickname-value" th:text="${email}">미설정</div>
+        </div>
+
+        <!-- 현재 닉네임 표시 -->
+        <div class="current-nickname">
+            <span class="current-nickname-label">현재 닉네임</span>
+            <div class="current-nickname-value" th:text="${nickname}">미설정</div>
+        </div>
+
+        <!-- 닉네임 설정 폼 -->
+        <form th:action="@{/profile/setup}" method="post">
+            <div class="form-group">
+                <label class="form-label" for="nickname">새로운 닉네임</label>
+                <input
+                        type="text"
+                        id="nickname"
+                        name="nickname"
+                        class="form-input"
+                        th:value="${nickname}"
+                        placeholder="2자 이상 20자 이하"
+                        minlength="2"
+                        maxlength="20"
+                        required
+                >
+                <div class="character-count">
+                    <span>글자 수 제한: 2자 ~ 20자</span>
+                    <span class="char-indicator"><span id="charCount">0</span>/20</span>
+                </div>
+                <p class="hint-text">✓ 닉네임은 익명으로 표시되며 언제든지 변경할 수 있습니다.</p>
+            </div>
+
+            <!-- 정보 박스 -->
+            <div class="info-box">
+                <span class="info-box-icon">ℹ️</span>
+                <strong>안내:</strong> 설정하신 닉네임은 이별 사연 및 메시지 작성 시 표시됩니다.
+            </div>
+
+            <!-- 버튼 그룹 -->
+            <div class="button-group">
+                <a href="/" class="btn btn-secondary">취소</a>
+                <button type="submit" class="btn btn-primary">완료</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 닉네임 글자수 카운트
+    const nicknameInput = document.getElementById('nickname');
+    const charCount = document.getElementById('charCount');
+    const charIndicator = document.querySelector('.char-indicator');
+
+    nicknameInput.addEventListener('input', function() {
+        const length = this.value.length;
+        charCount.textContent = length;
+
+        // 20자 이상이면 경고 색상
+        if (length >= 18) {
+            charIndicator.classList.add('warning');
+        } else {
+            charIndicator.classList.remove('warning');
+        }
+    });
+
+    // 초기 글자수 설정
+    charCount.textContent = nicknameInput.value.length;
+    if (nicknameInput.value.length >= 18) {
+        charIndicator.classList.add('warning');
+    }
+
+    // 폼 제출 전 유효성 검사
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const nickname = nicknameInput.value.trim();
+
+        if (nickname.length < 2) {
+            e.preventDefault();
+            alert('닉네임은 최소 2자 이상이어야 합니다.');
+            nicknameInput.focus();
+            return false;
+        }
+
+        if (nickname.length > 20) {
+            e.preventDefault();
+            alert('닉네임은 최대 20자 이하여야 합니다.');
+            nicknameInput.focus();
+            return false;
+        }
+    });
+</script>
 </body>
 </html>

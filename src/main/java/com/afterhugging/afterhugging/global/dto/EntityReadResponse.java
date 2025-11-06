@@ -1,4 +1,4 @@
 package com.afterhugging.afterhugging.global.dto;
 
-public class EntityReadResponse {
+public interface EntityReadResponse {
 }

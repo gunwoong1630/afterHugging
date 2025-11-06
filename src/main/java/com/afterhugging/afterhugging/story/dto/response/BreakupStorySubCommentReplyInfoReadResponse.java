@@ -1,4 +1,7 @@
 package com.afterhugging.afterhugging.story.dto.response;
 
-public record BreakupStoryCommentInfoReadResponse() {
+public record BreakupStorySubCommentReplyInfoReadResponse(
+	Long subCommentMemberId,
+	String subCommentName
+) {
 }

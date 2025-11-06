@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.afterhugging.afterhugging.message.dto.projection.BreakupMessagePreviewProjection;
 
-public record BreakupMessageReadPreviewResponse(
+public record BreakupMessagePreviewReadResponse(
 	List<BreakupMessagePreviewProjection> details
 ) {
 }

@@ -1,4 +1,4 @@
-package com.afterhugging.afterhugging.story.dto.paging;
+package com.afterhugging.afterhugging.global.paging;
 
 import java.util.List;
 
@@ -30,5 +30,15 @@ public class PageResponse<T> {
 		return new PageResponse<>(datails.getContent(), datails.getNumber(), datails.getSize(),
 			datails.getTotalElements(), datails.getTotalPages());
 	}
+
+	public boolean hasPrevious() {
+		return page > 0;
+	}
+
+	// 추가: 다음 페이지가 있는지
+	public boolean hasNext() {
+		return page < totalPages - 1;
+	}
+
 
 }

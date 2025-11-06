@@ -5,6 +5,6 @@ import com.afterhugging.afterhugging.story.domain.BreakupStory;
 /**
  * DTO for {@link BreakupStory}
  */
-public record BreakupStoryCreateRequest(
-	Long memberId, String title, String content) {
+public record BreakupStoryUpdateRequest(
+	Long storyId, String title, String content) {
 }

@@ -1,15 +1,19 @@
-package com.afterhugging.afterhugging.global.mother;
+package com.afterhugging.afterhugging.global.mothers;
 
-import java.util.Random;
+import static com.afterhugging.afterhugging.global.mothers.EntityMother.*;
+
+import java.time.LocalDateTime;
 
 import com.afterhugging.afterhugging.story.domain.BreakupStory;
 
-public class BreakupStoryMother {
-	public static Random RANDOM = new Random();
+import lombok.experimental.UtilityClass;
+
+@UtilityClass
+public class BreakupStoryMother extends EntityMother{
 
 	public static BreakupStory defaultStory() {
 		return BreakupStory.builder()
-			.memberId(0L)
+			.memberId(-1L)
 			.title("첫사랑")
 			.content("헤어졌어요")
 			.recommendCnt(0)
@@ -27,10 +31,20 @@ public class BreakupStoryMother {
 
 	public static BreakupStory mock() {
 		return BreakupStory.builder()
-			.memberId(RANDOM.nextLong())
-			.title("test title " + RANDOM.nextInt(1000))
-			.content("test content " + RANDOM.nextInt(1000))
-			.recommendCnt(RANDOM.nextInt(100))
+			.memberId(getRandomLong(100))
+			.title("test title " + getRandomInt(1000))
+			.content("test content " + getRandomInt(1000))
+			.recommendCnt(getRandomInt(100))
 			.build();
 	}
+
+	public static BreakupStory mock(Long memberId, String title, String content, int recommendCnt) {
+		return BreakupStory.builder()
+			.memberId(memberId)
+			.title(title)
+			.content(content)
+			.recommendCnt(recommendCnt)
+			.build();
+	}
+
 }
